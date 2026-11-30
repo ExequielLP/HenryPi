@@ -19,7 +19,8 @@
       "Bash(PYTHONDONTWRITEBYTECODE=1 .venv/bin/python - \"Me cobraron dos veces la suscripción\")",
       "Bash(.venv/bin/python main.py \"Me cobraron dos veces la suscripción\")",
       "Bash(\"/media/exequiel/Python Proyects/Home_word_henry/Proyecto_integrador_TickerFlow/.venv/bin/python\" -I -)",
-      "Bash(PYTHONDONTWRITEBYTECODE=1 .venv/bin/python -)"
+      "Bash(PYTHONDONTWRITEBYTECODE=1 .venv/bin/python -)",
+      "Bash(python3 -)"
     ],
     "additionalDirectories": [
       "/media/exequiel/Python Proyects/Home_word_henry",

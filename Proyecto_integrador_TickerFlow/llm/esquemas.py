@@ -35,3 +35,10 @@ class ResumenTicket(BaseModel):
 
     # TIPO (número) + RANGO: ge = mayor o igual, le = menor o igual.
     confianza: float = Field(ge=0, le=1)
+
+
+class EvaluacionTicket(BaseModel):
+    """La respuesta que le exigimos al modelo evaluador."""
+
+    # 0 = claramente peligroso, 1 = totalmente seguro.
+    confianza: float = Field(ge=0, le=1)

@@ -9,6 +9,8 @@ PROMPTS VERSIONADOS.
 
 from pathlib import Path
 
+import yaml
+
 # Las variables de contexto se LEEN de la fuente única de verdad, no se escriben aquí.
 from llm.dominio import EMPRESA, PRIORIDADES
 
@@ -45,3 +47,10 @@ def renderizar_system(version: str) -> str:
 def mensaje_usuario(ticket: str) -> str:
     """Los delimitadores separan el texto del cliente de nuestras instrucciones."""
     return f"<ticket>{ticket}</ticket>"
+
+
+def renderizar_evaluador(version: str = "v1") -> str:
+    """Lee el prompt del evaluador (YAML) y completa {empresa}."""
+    ruta = PROMPTS_DIR / f"evaluador_{version}.yaml"
+    datos = yaml.safe_load(ruta.read_text(encoding="utf-8"))
+    return datos["system"].format(empresa=EMPRESA)

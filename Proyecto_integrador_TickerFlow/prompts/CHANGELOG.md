@@ -1,4 +1,4 @@
-# CHANGELOG — prompt de resumen de tickets
+# CHANGELOG — prompts
 
 > Regla: **nunca se edita una versión anterior**. Cada cambio es un archivo nuevo.
 > Cada entrada registra **qué cambió**, **por qué** y **qué resultado se midió**.
@@ -20,3 +20,11 @@
 - Por qué: la respuesta se va a validar con Pydantic (`ResumenTicket` en `llm/esquemas.py`),
   que exige `confianza`. Sirve para mandar a revisión humana los tickets donde el modelo duda.
 - Resultado: _pendiente_.
+
+## evaluador v1 — evaluador_v1.yaml
+- Qué: primer prompt del modelo evaluador. Tiene reglas, etiquetas (`seguro` y `sospechoso`) y restricciones.
+  Pide un JSON con `confianza`, un número entre 0 y 1 (1 = totalmente seguro, 0 = claramente peligroso).
+  Está en YAML, como pide la consigna.
+- Por qué: `sanitizar()` solo detecta las frases de su lista. El evaluador busca detectar también
+  intentos escritos con otras palabras. Su confianza se usará para decidir si el ticket sigue (paso 6).
+- Resultado: _pendiente (todavía no se probó con la IA)_.

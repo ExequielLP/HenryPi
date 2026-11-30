@@ -1,4 +1,5 @@
 import argparse
+import sys
 
 from dotenv import load_dotenv
 
@@ -7,6 +8,8 @@ from dotenv import load_dotenv
 load_dotenv()
 
 from llm import ErrorCliente, ErrorSistema, Router, resumir_ticket  # noqa: E402
+from llm.confianza import evaluar_confianza  # noqa: E402
+from llm.evaluador import evaluar_ticket  # noqa: E402
 from llm.sanitizacion import sanitizar  # noqa: E402
 
 # v3 es la versión que cumple el esquema actual (ResumenTicket, con "confianza").
@@ -29,6 +32,16 @@ def main():
     router = Router(primary="groq", fallback="gemini")
 
     try:
+        # Pasos 3 a 5: el modelo evaluador devuelve la confianza.
+        # La mostramos por stderr, para no mezclarla con el JSON.
+        confianza = evaluar_ticket(router, ticket)
+        print(f"Confianza del evaluador: {confianza}", file=sys.stderr)
+
+        # Paso 6: si la confianza es baja, terminamos acá, antes del resumen.
+        if not evaluar_confianza(confianza):
+            print("El ticket necesita revisión humana: la confianza es baja.")
+            return
+
         r = resumir_ticket(router, ticket, version=VERSION_PROMPT)
         # Convertimos el objeto de Pydantic en JSON para que otro programa pueda leerlo.
         print(r.model_dump_json(indent=2))
