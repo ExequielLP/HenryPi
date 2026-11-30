@@ -1,7 +1,23 @@
 {
   "permissions": {
+    "allow": [
+      "Bash(Proyecto_integrador_TickerFlow/.venv/bin/python --version)",
+      "Bash(Proyecto_integrador_TickerFlow/.venv/bin/python -m pip list)",
+      "Bash(../.venv/bin/python main.py)",
+      "Bash(sort -k3)",
+      "Bash(.venv/bin/python main.py)",
+      "Bash(.venv/bin/python -m pip list)",
+      "Bash(.venv/bin/python -m pip install pydantic)",
+      "Bash(.venv/bin/python -m pip show pydantic)",
+      "Bash(ls \"/home/exequiel/.claude/projects/-media-exequiel-Python-Proyects-Home-word-henry/memory/\" 2>&1)",
+      "Read(//home/exequiel/.claude/projects/-media-exequiel-Python-Proyects-Home-word-henry/memory/**)",
+      "Bash(cd \"/media/exequiel/Python Proyects/Home_word_henry/Proyecto_integrador_TickerFlow\" && rmdir data orbitair && ls)",
+      "Read(//home/exequiel/Descargas/**)"
+    ],
     "additionalDirectories": [
-      "/media/exequiel/Python Proyects/Home_word_henry"
+      "/media/exequiel/Python Proyects/Home_word_henry",
+      "/media/exequiel/Python Proyects/Home_word_henry/Proyecto_integrador_TickerFlow/Proyecto_integrador_TickerFlow",
+      "/media/exequiel/Python Proyects/Home_word_henry/Proyecto_integrador_TickerFlow/data"
     ]
   }
 }

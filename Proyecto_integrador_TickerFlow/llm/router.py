@@ -1,8 +1,8 @@
 """
 ROUTER: decide qué proveedor usar y tiene un plan B (fallback).
 
-El resto del programa solo llama a router.summarize_ticket(ticket)
-y no necesita saber qué modelo respondió.
+Solo se ocupa de CONSEGUIR una respuesta de algún proveedor.
+Qué se le pide y si la respuesta es válida lo decide servicio.py.
 """
 
 from openai import RateLimitError
@@ -22,12 +22,14 @@ class Router:
         self.primary = primary
         self.fallback = fallback
 
-    def summarize_ticket(self, ticket: str) -> dict:
+    def completar(self, system: str, user: str) -> tuple[str, str]:
+        """Devuelve (texto de la respuesta, nombre del proveedor que respondió)."""
         try:
             # Plan A: el proveedor principal, con reintentos.
-            # lambda: le pasamos "la receta" para que call_with_backoff la ejecute cuando quiera.
-            return call_with_backoff(lambda: self.adapters[self.primary].summarize(ticket))
+            texto = call_with_backoff(lambda: self.adapters[self.primary].completar(system, user))
+            return texto, self.primary
         except RateLimitError:
             # Plan B: si tras todos los reintentos sigue sin cuota (error 429), usamos el respaldo.
             print(f"[router] {self.primary} sin cuota tras reintentar, usando {self.fallback}...")
-            return self.adapters[self.fallback].summarize(ticket)
+            texto = call_with_backoff(lambda: self.adapters[self.fallback].completar(system, user))
+            return texto, self.fallback

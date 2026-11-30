@@ -1,0 +1,37 @@
+"""
+ESQUEMAS: la forma que debe tener cada dato, definida con Pydantic.
+
+Pydantic es la herramienta; este archivo es donde guardamos las formas.
+Si un dato no cumple, Pydantic lanza ValidationError diciendo qué campo falló y por qué.
+"""
+
+from enum import StrEnum
+
+from pydantic import BaseModel, Field
+
+from llm.dominio import PRIORIDADES
+
+# ENUMERACIÓN derivada de la fuente única de verdad.
+# list(PRIORIDADES) da las claves del dict: ["alta", "media", "baja"].
+# No las tipeamos: si agregas "urgente" en dominio.py, aparece aquí sola.
+Prioridad = StrEnum("Prioridad", list(PRIORIDADES))
+
+
+class TicketEntrada(BaseModel):
+    """El ticket que nos manda el CLIENTE. Se valida ANTES de gastar una llamada al modelo."""
+
+    # Si no cumple, la culpa es del cliente → ErrorCliente (400).
+    texto: str = Field(min_length=1, max_length=2000)
+
+
+class ResumenTicket(BaseModel):
+    """La respuesta que le exigimos al modelo de IA."""
+
+    # TIPO (texto) + RANGO de longitud: entre 3 y 200 caracteres.
+    resumen: str = Field(min_length=3, max_length=200)
+
+    # ENUMERACIÓN: solo se aceptan los valores de Prioridad.
+    prioridad: Prioridad
+
+    # TIPO (número) + RANGO: ge = mayor o igual, le = menor o igual.
+    confianza: float = Field(ge=0, le=1)

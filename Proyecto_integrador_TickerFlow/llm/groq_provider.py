@@ -3,12 +3,11 @@ ADAPTADOR para Groq: sabe cómo hablar con la API de Groq,
 pero por fuera cumple el mismo contrato que cualquier Provider.
 """
 
-import json
 import os
 
 from openai import OpenAI
 
-from llm.base import INSTRUCCIONES, Provider
+from llm.base import Provider
 
 
 class GroqProvider(Provider):
@@ -22,15 +21,14 @@ class GroqProvider(Provider):
         )
         self.model = "openai/gpt-oss-120b"
 
-    def summarize(self, ticket: str) -> dict:
+    def completar(self, system: str, user: str) -> str:
         response = self.client.chat.completions.create(
             model=self.model,
             messages=[
-                {"role": "system", "content": INSTRUCCIONES},
-                {"role": "user", "content": ticket},
+                {"role": "system", "content": system},
+                {"role": "user", "content": user},
             ],
-            stream=True
+            # Sin stream=True: necesitamos la respuesta COMPLETA para validarla.
         )
-        texto = response.choices[0].message.content
-        # json.loads convierte el texto JSON en un dict de Python.
-        return json.loads(texto)
+        # Devolvemos el texto tal cual: limpiarlo y validarlo es trabajo de servicio.py.
+        return response.choices[0].message.content

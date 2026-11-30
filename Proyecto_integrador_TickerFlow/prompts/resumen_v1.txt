@@ -1,0 +1,1 @@
+Resume el ticket de soporte que te pasa el usuario. Responde SOLO con un JSON válido, sin texto extra, con estas claves: "resumen" (texto corto) y "prioridad" ("baja", "media" o "alta").

@@ -1,14 +1,13 @@
 """
 ADAPTADOR para Gemini (Google): usa la API compatible con OpenAI de Google.
-Por fuera se ve igual que GroqProvider: summarize(ticket) -> dict.
+Por fuera se ve igual que GroqProvider: completar(system, user) -> str.
 """
 
-import json
 import os
 
 from openai import OpenAI
 
-from llm.base import INSTRUCCIONES, Provider
+from llm.base import Provider
 
 
 class GeminiProvider(Provider):
@@ -21,14 +20,12 @@ class GeminiProvider(Provider):
         # Si da error 404, revisa el nombre exacto del modelo en Google AI Studio.
         self.model = "gemini-3.7-flash"
 
-    def summarize(self, ticket: str) -> dict:
+    def completar(self, system: str, user: str) -> str:
         response = self.client.chat.completions.create(
             model=self.model,
             messages=[
-                {"role": "system", "content": INSTRUCCIONES},
-                {"role": "user", "content": ticket},
+                {"role": "system", "content": system},
+                {"role": "user", "content": user},
             ],
-            stream=True
         )
-        texto = response.choices[0].message.content
-        return json.loads(texto)
+        return response.choices[0].message.content
