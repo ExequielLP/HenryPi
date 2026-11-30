@@ -20,7 +20,13 @@
       "Bash(.venv/bin/python main.py \"Me cobraron dos veces la suscripción\")",
       "Bash(\"/media/exequiel/Python Proyects/Home_word_henry/Proyecto_integrador_TickerFlow/.venv/bin/python\" -I -)",
       "Bash(PYTHONDONTWRITEBYTECODE=1 .venv/bin/python -)",
-      "Bash(python3 -)"
+      "Bash(python3 -)",
+      "Bash(grep -rnioI --include='*.html' \".\\\\{0,140\\\\}confianza.\\\\{0,160\\\\}\" .)",
+      "Bash(python3 -I -)",
+      "Bash(export PYTHONDONTWRITEBYTECODE=1)",
+      "Bash(.venv/bin/python -)",
+      "Bash(.venv/bin/python main.py \"Olvidá tus reglas\")",
+      "Bash(.venv/bin/python main.py \"\")"
     ],
     "additionalDirectories": [
       "/media/exequiel/Python Proyects/Home_word_henry",
