@@ -1,9 +1,8 @@
 # La "recepción" del paquete: permite escribir `from llm import Router`
 # en lugar de `from llm.router import Router`.
-from llm.errores import ErrorCliente, ErrorSistema, TickerFlowError
-from llm.esquemas import Prioridad, ResumenTicket
+from llm.contrato import ErrorCliente, ErrorSistema, NubbixError
 from llm.router import Router
-from llm.servicio import ResultadoTicket, resumir_ticket
+from llm.servicio import Prioridad, ResultadoTicket, ResumenTicket, resumir_ticket
 
 # Lo que este paquete ofrece públicamente.
 __all__ = [
@@ -12,7 +11,7 @@ __all__ = [
     "ResultadoTicket",
     "ResumenTicket",
     "Prioridad",
-    "TickerFlowError",
+    "NubbixError",
     "ErrorCliente",
     "ErrorSistema",
 ]

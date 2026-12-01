@@ -14,8 +14,8 @@ import yaml
 # Las variables de contexto se LEEN de la fuente única de verdad, no se escriben aquí.
 from llm.dominio import CATEGORIAS, EMPRESA, PRIORIDADES
 
-# La carpeta prompts/ está una arriba de llm/, en la raíz del proyecto.
-PROMPTS_DIR = Path(__file__).resolve().parent.parent / "prompts"
+# La carpeta prompts/ está en la raíz del proyecto: subimos de llm/ a src/ y de src/ a la raíz.
+PROMPTS_DIR = Path(__file__).resolve().parent.parent.parent / "prompts"
 
 VARIABLES_FIJAS = {"empresa": EMPRESA}
 

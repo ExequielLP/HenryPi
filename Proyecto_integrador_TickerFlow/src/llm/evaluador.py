@@ -8,12 +8,17 @@ Solo devuelve el número. Decidir si el ticket sigue es trabajo del paso 6.
 """
 
 from openai import APIError
-from pydantic import ValidationError
+from pydantic import BaseModel, Field, ValidationError
 
-from llm.errores import ErrorCliente, ErrorSistema
-from llm.esquemas import EvaluacionTicket, TicketEntrada
+from llm.contrato import ErrorCliente, ErrorSistema, TicketEntrada, describir_errores, limpiar
 from llm.prompts import mensaje_usuario, renderizar_evaluador
-from llm.servicio import describir_errores, limpiar
+
+
+class EvaluacionTicket(BaseModel):
+    """La respuesta que le exigimos al modelo evaluador."""
+
+    # 0 = claramente peligroso, 1 = totalmente seguro.
+    confianza: float = Field(ge=0, le=1)
 
 
 def evaluar_ticket(router, ticket: str, max_intentos: int = 3) -> float:

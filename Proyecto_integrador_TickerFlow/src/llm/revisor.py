@@ -5,13 +5,23 @@ Le manda a la IA el prompt del revisor, el ticket y la respuesta de soporte.
 Devuelve su decisión ("aprobar" o "revisar") y el motivo. No cambia la respuesta.
 """
 
-from openai import APIError
-from pydantic import ValidationError
+from typing import Literal
 
-from llm.errores import ErrorSistema
-from llm.esquemas import RespuestaSoporte, RevisionRespuesta
+from openai import APIError
+from pydantic import BaseModel, Field, ValidationError
+
+from llm.contrato import ErrorSistema, RespuestaSoporte, describir_errores, limpiar
 from llm.prompts import mensaje_usuario, renderizar_revisor
-from llm.servicio import describir_errores, limpiar
+
+
+class RevisionRespuesta(BaseModel):
+    """La respuesta que le exigimos al modelo revisor."""
+
+    # Solo se acepta una de estas dos decisiones.
+    decision: Literal["aprobar", "revisar"]
+
+    # Por qué tomó esa decisión: no puede estar vacío.
+    motivo: str = Field(min_length=1)
 
 
 def revisar_respuesta(

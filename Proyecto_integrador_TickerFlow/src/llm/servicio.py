@@ -9,12 +9,30 @@ SERVICIO: la lógica de "resumir un ticket". Aquí se conectan todas las capas d
 6. Si se agotan los intentos        → ErrorSistema (502).
 """
 
-from openai import APIError
-from pydantic import BaseModel, ValidationError
+from enum import StrEnum
 
-from llm.errores import ErrorCliente, ErrorSistema
-from llm.esquemas import ResumenTicket, TicketEntrada
+from openai import APIError
+from pydantic import BaseModel, Field, ValidationError
+
+from llm.contrato import ErrorCliente, ErrorSistema, TicketEntrada, describir_errores, limpiar
+from llm.dominio import PRIORIDADES
 from llm.prompts import mensaje_usuario, renderizar_system
+
+# Las prioridades salen de dominio.py: no se escriben dos veces.
+Prioridad = StrEnum("Prioridad", list(PRIORIDADES))
+
+
+class ResumenTicket(BaseModel):
+    """La respuesta que le exigíamos a la IA para el resumen."""
+
+    # TIPO (texto) + RANGO de longitud: entre 3 y 200 caracteres.
+    resumen: str = Field(min_length=3, max_length=200)
+
+    # ENUMERACIÓN: solo se aceptan los valores de Prioridad.
+    prioridad: Prioridad
+
+    # TIPO (número) + RANGO: ge = mayor o igual, le = menor o igual.
+    confianza: float = Field(ge=0, le=1)
 
 
 class ResultadoTicket(BaseModel):
@@ -24,21 +42,6 @@ class ResultadoTicket(BaseModel):
     prompt_version: str
     proveedor: str
     intentos: int
-
-
-def limpiar(texto: str) -> str:
-    """Quita el bloque ```json ... ``` que a veces agregan los modelos.
-    Si el texto no lo tiene, lo deja igual (removeprefix/removesuffix solo actúan si coincide)."""
-    return texto.strip().removeprefix("```json").removeprefix("```").removesuffix("```").strip()
-
-
-def describir_errores(error: ValidationError) -> str:
-    """Convierte el error de Pydantic en una lista legible, para mandársela al modelo."""
-    lineas = []
-    for err in error.errors():
-        campo = ".".join(str(parte) for parte in err["loc"]) or "(respuesta completa)"
-        lineas.append(f"- {campo}: {err['msg']}")
-    return "\n".join(lineas)
 
 
 def resumir_ticket(router, ticket: str, version: str = "v3", max_intentos: int = 3) -> ResultadoTicket:

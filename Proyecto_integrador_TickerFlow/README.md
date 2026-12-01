@@ -1,4 +1,4 @@
-# TickerFlow
+# Nubbix
 
 Resume y prioriza tickets de soporte usando modelos de IA (Groq y Gemini),
 con plan B automático si un proveedor falla y prompts versionados.
@@ -17,26 +17,36 @@ pip install -r requirements.txt
 #    GROQ_API_KEY=...
 #    GEMINI_API_KEY=...
 
-# 4. Ejecutar
-python main.py
+# 4. Ejecutar (usa Groq por defecto)
+python src/main.py "Me cobraron dos veces la suscripción"
+
+# También se puede elegir el proveedor principal: groq o gemini
+python src/main.py "Me cobraron dos veces la suscripción" --proveedor gemini
 ```
 
 ## Estructura
 
 ```
 .
-├── main.py              ← punto de entrada: corre todas las versiones del prompt y las compara
-├── llm/                 ← todo lo que habla con los modelos
-│   ├── base.py          ← Provider: el contrato que cumple todo proveedor
-│   ├── groq_provider.py ← adaptador para Groq
-│   ├── gemini_provider.py ← adaptador para Gemini
-│   ├── router.py        ← elige proveedor, plan B y anota la versión del prompt
-│   ├── retry.py         ← reintentos que respetan Retry-After
-│   ├── prompts.py       ← carga y renderiza las plantillas de prompts
-│   └── __init__.py
+├── src/
+│   ├── main.py              ← la CLI: recibe el ticket, hace los pasos y muestra el JSON
+│   └── llm/
+│       ├── sanitizacion.py  ← busca frases sospechosas (entrada y salida)
+│       ├── evaluador.py     ← primer modelo evaluador: devuelve la confianza
+│       ├── confianza.py     ← decide si la confianza alcanza para seguir
+│       ├── contrato.py      ← el contrato (Pydantic), los errores (400 y 502) y la respuesta de soporte validada
+│       ├── revisor.py       ← segundo modelo evaluador: aprueba o pide revisión humana
+│       ├── dominio.py       ← empresa, categorías y prioridades
+│       ├── prompts.py       ← carga los prompts y completa sus variables
+│       ├── base.py          ← Provider: el contrato que cumple todo proveedor
+│       ├── groq_provider.py ← adaptador para Groq
+│       ├── gemini_provider.py ← adaptador para Gemini
+│       ├── router.py        ← usa el proveedor elegido y tiene un plan B
+│       ├── retry.py         ← reintentos que respetan Retry-After
+│       └── servicio.py      ← el resumen anterior (la CLI ya no lo usa)
 ├── prompts/             ← prompts versionados (nunca se edita una versión vieja)
-│   ├── resumen_v1.txt
-│   ├── resumen_v2.txt
+│   ├── *.yaml           ← los que usa la CLI, y sus versiones anteriores
+│   ├── resumen_v*.txt   ← los del resumen anterior
 │   └── CHANGELOG.md     ← qué cambió en cada versión, por qué y qué resultado dio
 ├── requirements.txt
 └── .env                 ← claves (ignorado por git)

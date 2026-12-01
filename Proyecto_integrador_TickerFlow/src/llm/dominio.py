@@ -1,5 +1,5 @@
 """
-FUENTE ÚNICA DE VERDAD del dominio de TickerFlow.
+FUENTE ÚNICA DE VERDAD del dominio de Nubbix.
 
 Todo lo que necesite saber qué prioridades existen las lee de aquí:
 - prompts.py → para escribírselas al modelo en el prompt

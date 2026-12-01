@@ -18,6 +18,7 @@ class GroqProvider(Provider):
             base_url="https://api.groq.com/openai/v1",
             api_key=os.environ["GROQ_API_KEY"],
             max_retries=0,  # los reintentos los maneja nuestro llm/retry.py
+            timeout=60,  # segundos de espera; sin esto, la CLI podría quedar colgada 10 minutos
         )
         self.model = "openai/gpt-oss-120b"
 
@@ -30,5 +31,6 @@ class GroqProvider(Provider):
             ],
             # Sin stream=True: necesitamos la respuesta COMPLETA para validarla.
         )
-        # Devolvemos el texto tal cual: limpiarlo y validarlo es trabajo de servicio.py.
-        return response.choices[0].message.content
+        # Devolvemos el texto tal cual: limpiarlo y validarlo es trabajo de quien lo llama (por ejemplo, contrato.py).
+        # Si vino sin texto (None), devolvemos "": Pydantic lo rechaza y se vuelve a pedir.
+        return response.choices[0].message.content or ""

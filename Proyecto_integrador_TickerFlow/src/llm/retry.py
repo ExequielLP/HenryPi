@@ -6,6 +6,7 @@ Si no dice nada, calculamos nosotros con backoff exponencial + jitter.
 """
 
 import random
+import sys
 import time
 
 from openai import RateLimitError
@@ -27,5 +28,5 @@ def call_with_backoff(fn, max_retries=5):
             else:
                 espera = (2 ** intento) + random.uniform(0, 1)
 
-            print(f"[retry] intento {intento + 1} falló, esperando {espera:.1f}s...")
+            print(f"[retry] intento {intento + 1} falló, esperando {espera:.1f}s...", file=sys.stderr)
             time.sleep(espera)
