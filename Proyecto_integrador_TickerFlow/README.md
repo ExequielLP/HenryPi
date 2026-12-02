@@ -3,26 +3,70 @@
 Resume y prioriza tickets de soporte usando modelos de IA (Groq y Gemini),
 con plan B automático si un proveedor falla y prompts versionados.
 
-## Cómo ejecutarlo
+## Instalación
+
+### Requisitos
+- **Python 3.11 o más nuevo** (se probó con 3.12).
+- Una clave de **Groq** ([console.groq.com/keys](https://console.groq.com/keys)) y una de **Gemini**
+  ([aistudio.google.com/apikey](https://aistudio.google.com/apikey)). Las dos son obligatorias:
+  un proveedor es el principal y el otro, el plan B.
+
+### Pasos
 
 ```bash
-# 1. Crear y activar el entorno virtual (solo la primera vez)
-python3 -m venv .venv
-source .venv/bin/activate
+# 1. Descargar el repositorio y entrar a la carpeta del proyecto
+git clone https://github.com/ExequielLP/HenryPi.git
+cd HenryPi/Proyecto_integrador_TickerFlow
 
-# 2. Instalar las librerías
+# 2. Crear y activar el entorno virtual
+python3 -m venv .venv
+source .venv/bin/activate        # en Windows: .venv\Scripts\activate
+
+# 3. Instalar las librerías
 pip install -r requirements.txt
 
-# 3. Crear el archivo .env con tus claves (nunca se sube a git)
-#    GROQ_API_KEY=...
-#    GEMINI_API_KEY=...
+# 4. Crear el .env a partir del ejemplo y completar las dos claves
+cp .env.example .env             # en Windows: copy .env.example .env
+```
 
-# 4. Ejecutar (usa Groq por defecto)
+El `.env` tiene claves reales: está en `.gitignore` y nunca se sube.
+El entorno virtual se activa de nuevo en cada terminal nueva.
+
+## Uso
+
+```bash
+# Usa Groq como principal y Gemini como plan B
 python src/main.py "Me cobraron dos veces la suscripción"
 
-# También se puede elegir el proveedor principal: groq o gemini
+# Para elegir el proveedor principal: groq o gemini
 python src/main.py "Me cobraron dos veces la suscripción" --proveedor gemini
+
+# Ayuda
+python src/main.py --help
 ```
+
+La salida (stdout) es solo un JSON con cuatro campos. Los avisos y errores van por stderr.
+
+```json
+{
+  "answer": "respuesta propuesta para el cliente",
+  "confidence": 0.97,
+  "category": "billing",
+  "actions": ["acción sugerida para el agente humano"]
+}
+```
+
+- `category` es una de: `billing`, `technical`, `account` u `other`.
+- `confidence` va de 0 a 1: qué tan seguro está el modelo de la categoría.
+- Si el ticket es sospechoso, la confianza es baja o el revisor no aprueba la respuesta,
+  `answer` y `actions` piden una revisión humana.
+- Las respuestas las genera una IA: el texto puede cambiar entre una ejecución y otra.
+
+| Código de salida | Significado |
+|---|---|
+| `0` | El ticket se procesó (aunque necesite revisión humana) |
+| `1` | Error: ticket vacío o de más de 2000 caracteres (400), o fallaron los proveedores (502). También devuelve el JSON |
+| `2` | Uso incorrecto de la CLI (por ejemplo, falta el ticket). No devuelve JSON |
 
 ## Estructura
 
@@ -49,6 +93,7 @@ python src/main.py "Me cobraron dos veces la suscripción" --proveedor gemini
 │   ├── resumen_v*.txt   ← los del resumen anterior
 │   └── CHANGELOG.md     ← qué cambió en cada versión, por qué y qué resultado dio
 ├── requirements.txt
+├── .env.example         ← modelo del .env, sin claves reales
 └── .env                 ← claves (ignorado por git)
 ```
 
