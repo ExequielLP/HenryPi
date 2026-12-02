@@ -3,7 +3,7 @@ RUNNER DE EVALS: el examen de la app.
 
 Le pasa cada ticket de evals/dataset.jsonl a la IA de soporte y compara la categoría
 que devuelve con la que escribimos nosotros (exact match).
-Muestra el score global y el score por categoría.
+Muestra el score global, el score por categoría y cuánto costó el examen.
 
 Uso: python evals/runner.py [--version v1|v2]   (por defecto: v2, la que usa la app)
 """
@@ -26,8 +26,30 @@ load_dotenv(RAIZ / ".env")
 
 from llm import NubbixError, Router  # noqa: E402
 from llm.contrato import responder_ticket  # noqa: E402
+from llm.metricas import ARCHIVO as METRICAS  # noqa: E402  (data/metrics.jsonl)
 
 DATASET = RAIZ / "evals" / "dataset.jsonl"
+
+
+def lineas_metricas() -> int:
+    """Cuántas líneas tiene data/metrics.jsonl ahora (0 si todavía no existe)."""
+    if not METRICAS.exists():
+        return 0
+    with METRICAS.open(encoding="utf-8") as f:
+        return sum(1 for _ in f)
+
+
+def gasto_desde(desde: int) -> dict:
+    """Suma costo, latencia y tokens de las líneas agregadas después de la línea `desde`."""
+    nuevas = []
+    if METRICAS.exists():  # si fallaron todas las llamadas, el archivo puede no existir
+        with METRICAS.open(encoding="utf-8") as f:
+            nuevas = [json.loads(linea) for linea in f.readlines()[desde:]]
+    return {
+        "costo_usd": sum(n["costo_usd"] for n in nuevas),
+        "latencia_s": sum(n["latencia_s"] for n in nuevas),
+        "total_tokens": sum(n["total_tokens"] for n in nuevas),
+    }
 
 
 def cargar_dataset() -> list[dict]:
@@ -58,6 +80,7 @@ def main() -> None:
     resultados = []  # una fila por caso, para guardarla al final
 
     for caso in casos:
+        antes = lineas_metricas()  # para saber qué líneas de métricas agrega este caso
         try:
             # La IA de soporte responde el ticket; nos quedamos con la categoría.
             obtenida = responder_ticket(router, caso["ticket"], version=version).category
@@ -77,6 +100,7 @@ def main() -> None:
             "categoria_esperada": caso["categoria_esperada"],
             "categoria_obtenida": str(obtenida) if obtenida else None,
             "acierto": acierto,
+            **gasto_desde(antes),  # costo, latencia y tokens de este caso (con sus reintentos)
         })
 
         esperada = caso["categoria_esperada"]
@@ -94,6 +118,12 @@ def main() -> None:
 
     total_aciertos = sum(a for a, _ in conteo.values())
     print(f"{'TOTAL':<10} {total_aciertos:>5}/{len(casos):<2} {total_aciertos / len(casos):>6.0%}")
+
+    costo = sum(f["costo_usd"] for f in resultados)
+    latencia = sum(f["latencia_s"] for f in resultados) / len(resultados)
+    print(f"\nCosto total: USD {costo:.5f}   Latencia promedio: {latencia:.2f} s")
+    if total_aciertos:
+        print(f"Costo por acierto: USD {costo / total_aciertos:.6f}")
 
     archivo = RAIZ / "evals" / f"resultados_{version}.jsonl"
     with archivo.open("w", encoding="utf-8") as f:

@@ -15,3 +15,6 @@ __pycache__/
 
 # Checkpoints de Jupyter
 .ipynb_checkpoints/
+
+# Configuración local de Claude Code (no es parte de la app)
+.claude/
