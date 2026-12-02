@@ -1,13 +1,13 @@
 """
 ADAPTADOR para Gemini (Google): usa la API compatible con OpenAI de Google.
-Por fuera se ve igual que GroqProvider: completar(system, user) -> str.
+Por fuera se ve igual que GroqProvider: completar(system, user) -> RespuestaLLM.
 """
 
 import os
 
 from openai import OpenAI
 
-from llm.base import Provider
+from llm.base import Provider, RespuestaLLM, desde_openai
 
 
 class GeminiProvider(Provider):
@@ -21,7 +21,7 @@ class GeminiProvider(Provider):
         # Si da error 404, revisa el nombre exacto del modelo en Google AI Studio.
         self.model = "gemini-3.7-flash"
 
-    def completar(self, system: str, user: str) -> str:
+    def completar(self, system: str, user: str) -> RespuestaLLM:
         response = self.client.chat.completions.create(
             model=self.model,
             messages=[
@@ -29,5 +29,5 @@ class GeminiProvider(Provider):
                 {"role": "user", "content": user},
             ],
         )
-        # Si vino sin texto (None), devolvemos "": Pydantic lo rechaza y se vuelve a pedir.
-        return response.choices[0].message.content or ""
+        # Devolvemos el texto junto con los tokens que usó (igual que GroqProvider).
+        return desde_openai(response)

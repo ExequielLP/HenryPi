@@ -35,7 +35,7 @@ def evaluar_ticket(router, ticket: str, max_intentos: int = 3) -> float:
     for _ in range(max_intentos):
         # Llamamos a la IA (Groq o Gemini).
         try:
-            texto, _proveedor = router.completar(system, user)
+            texto, _proveedor = router.completar(system, user, etapa="evaluador")
         except APIError as e:
             raise ErrorSistema(f"El evaluador no pudo responder ({e.__class__.__name__})") from e
 

@@ -7,7 +7,7 @@ import os
 
 from openai import OpenAI
 
-from llm.base import Provider
+from llm.base import Provider, RespuestaLLM, desde_openai
 
 
 class GroqProvider(Provider):
@@ -22,7 +22,7 @@ class GroqProvider(Provider):
         )
         self.model = "openai/gpt-oss-120b"
 
-    def completar(self, system: str, user: str) -> str:
+    def completar(self, system: str, user: str) -> RespuestaLLM:
         response = self.client.chat.completions.create(
             model=self.model,
             messages=[
@@ -31,6 +31,6 @@ class GroqProvider(Provider):
             ],
             # Sin stream=True: necesitamos la respuesta COMPLETA para validarla.
         )
-        # Devolvemos el texto tal cual: limpiarlo y validarlo es trabajo de quien lo llama (por ejemplo, contrato.py).
-        # Si vino sin texto (None), devolvemos "": Pydantic lo rechaza y se vuelve a pedir.
-        return response.choices[0].message.content or ""
+        # Devolvemos el texto tal cual, junto con los tokens que usó.
+        # Limpiarlo y validarlo es trabajo de quien lo llama (por ejemplo, contrato.py).
+        return desde_openai(response)

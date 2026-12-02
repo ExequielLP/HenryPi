@@ -35,7 +35,7 @@ def revisar_respuesta(
     for _ in range(max_intentos):
         # Llamamos a la IA (Groq o Gemini).
         try:
-            texto, _proveedor = router.completar(system, user)
+            texto, _proveedor = router.completar(system, user, etapa="revisor")
         except APIError as e:
             raise ErrorSistema(f"El revisor no pudo responder ({e.__class__.__name__})") from e
 

@@ -91,17 +91,17 @@ def describir_errores(error: ValidationError) -> str:
 # ---------- 4. Llamar a la IA, validar y reintentar ----------
 
 
-def responder_ticket(router, ticket: str, max_intentos: int = 3) -> RespuestaSoporte:
+def responder_ticket(router, ticket: str, max_intentos: int = 3, version: str = "v2") -> RespuestaSoporte:
     """Le pide la respuesta al modelo de soporte y solo la devuelve si cumple el contrato."""
     # El ticket llega acá después de pasar sanitizar(), el evaluador y el control de confianza.
-    system_base = renderizar_soporte()
+    system_base = renderizar_soporte(version)  # qué prompt usar: v1, v2...
     system = system_base
     user = mensaje_usuario(ticket)
 
     for _ in range(max_intentos):
         # Llamamos a la IA (Groq o Gemini).
         try:
-            texto, _proveedor = router.completar(system, user)
+            texto, _proveedor = router.completar(system, user, etapa="soporte")
         except APIError as e:
             raise ErrorSistema(f"El modelo de soporte no pudo responder ({e.__class__.__name__})") from e
 
