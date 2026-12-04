@@ -5,7 +5,7 @@ Le pasa cada ticket de evals/dataset.jsonl a la IA de soporte y compara la categ
 que devuelve con la que escribimos nosotros (exact match).
 Muestra el score global, el score por categoría y cuánto costó el examen.
 
-Uso: python evals/runner.py [--version v1|v2]   (por defecto: v2, la que usa la app)
+Uso: python evals/runner.py [--version v1|v2|v3]   (por defecto: v1, la que usa la app)
 """
 
 import argparse
@@ -60,7 +60,7 @@ def cargar_dataset() -> list[dict]:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Corre el examen con una versión del prompt de soporte.")
-    parser.add_argument("--version", default="v2", help="versión del prompt de soporte (por defecto: v2)")
+    parser.add_argument("--version", default="v1", help="versión del prompt de soporte (por defecto: v1)")
     version = parser.parse_args().version
 
     # Si la versión no existe, avisamos y terminamos, en vez de fallar con un error largo.
@@ -100,6 +100,7 @@ def main() -> None:
             "categoria_esperada": caso["categoria_esperada"],
             "categoria_obtenida": str(obtenida) if obtenida else None,
             "acierto": acierto,
+            "dificultad": caso["dificultad"],
             **gasto_desde(antes),  # costo, latencia y tokens de este caso (con sus reintentos)
         })
 
@@ -119,7 +120,15 @@ def main() -> None:
     total_aciertos = sum(a for a, _ in conteo.values())
     print(f"{'TOTAL':<10} {total_aciertos:>5}/{len(casos):<2} {total_aciertos / len(casos):>6.0%}")
 
-    costo = sum(f["costo_usd"] for f in resultados)
+    # Score por dificultad: ¿falla en los fáciles o solo en los difíciles?
+    print(f"\n{'dificultad':<10} {'aciertos':>8} {'nota':>6}")
+    for dificultad in ["facil", "ambiguo", "dificil"]:
+        de_esta = [f for f in resultados if f["dificultad"] == dificultad]
+        if de_esta:
+            aciertos = sum(f["acierto"] for f in de_esta)
+            print(f"{dificultad:<10} {aciertos:>5}/{len(de_esta):<2} {aciertos / len(de_esta):>6.0%}")
+
+    costo =sum(f["costo_usd"] for f in resultados)
     latencia = sum(f["latencia_s"] for f in resultados) / len(resultados)
     print(f"\nCosto total: USD {costo:.5f}   Latencia promedio: {latencia:.2f} s")
     if total_aciertos:

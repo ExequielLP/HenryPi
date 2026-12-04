@@ -12,6 +12,8 @@ from pathlib import Path
 CARPETA = Path(__file__).resolve().parent  # la carpeta evals/
 CATEGORIAS = ["billing", "technical", "account", "other"]
 UMBRAL = 0.70  # el mismo mínimo por categoría que usa runner.py
+DATASET = CARPETA / "dataset.jsonl"
+DIFICULTADES = ["facil", "ambiguo", "dificil"]
 
 
 def leer(archivo: Path) -> list[dict]:
@@ -72,6 +74,17 @@ def main() -> None:
         else:
             print(f"Mejor score: {mejor} · Sin datos de costo: volvé a correr runner.py con cada versión")
 
+    # Score por dificultad. La dificultad sale del dataset (sirve también para resultados viejos).
+    dificultad = {c["id"]: c["dificultad"] for c in leer(DATASET)}
+
+    print(f"\n{'versión':<8}" + "".join(f"{d:>11}" for d in DIFICULTADES))
+    for version, filas in versiones.items():
+        celdas = ""
+        for d in DIFICULTADES:
+            de_esta = [f for f in filas if dificultad.get(f["id"]) == d]
+            celdas += f"{sum(f['acierto'] for f in de_esta) / len(de_esta):>11.0%}" if de_esta else f"{'—':>11}"
+        print(f"{version:<8}{celdas}")
+
     # 4. Juntar los resultados por caso: {"T-011": {"v1": fila, "v2": fila}}
     por_id = {}
     for version, filas in versiones.items():
@@ -90,7 +103,7 @@ def main() -> None:
                 f"{v}: {f['categoria_obtenida']} {'✔' if f['acierto'] else '✘'}"
                 for v, f in por_version.items()
             )
-            print(f"  {caso_id}  {esperada:<10} {detalle}")
+            print(f"  {caso_id}  {esperada:<10} ({dificultad.get(caso_id, '?')})  {detalle}")
     if not hubo:
         print("  ninguno: todas las versiones acertaron y fallaron en los mismos casos")
 

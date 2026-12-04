@@ -8,6 +8,15 @@ No sabe nada de tickets, versiones de prompt ni validación: de eso se encargan 
 
 from dataclasses import dataclass
 
+# Configuración de TODAS las llamadas a la IA (Groq y Gemini), en un solo lugar.
+# Las tres etapas (evaluador, soporte y revisor) tienen una respuesta correcta: no necesitan creatividad.
+# Con 0, el mismo ticket da (casi) la misma respuesta, y comparar versiones de prompt en los evals es justo.
+TEMPERATURA = 0
+# Tope de tokens de SALIDA, para controlar el costo. Es holgado a propósito: gpt-oss-120b razona antes
+# de responder y esos tokens cuentan dentro del tope. La etapa que más usó fue soporte (máximo medido: 402);
+# con un tope bajo, el JSON se cortaría, sería inválido y se reintentaría (más costo, no menos).
+MAX_TOKENS = 1024
+
 
 @dataclass
 class RespuestaLLM:

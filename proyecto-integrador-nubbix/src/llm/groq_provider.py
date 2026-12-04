@@ -7,7 +7,7 @@ import os
 
 from openai import OpenAI
 
-from llm.base import Provider, RespuestaLLM, desde_openai
+from llm.base import MAX_TOKENS, TEMPERATURA, Provider, RespuestaLLM, desde_openai
 
 
 class GroqProvider(Provider):
@@ -29,6 +29,8 @@ class GroqProvider(Provider):
                 {"role": "system", "content": system},
                 {"role": "user", "content": user},
             ],
+            temperature=TEMPERATURA,  # respuestas estables (ver base.py)
+            max_tokens=MAX_TOKENS,  # tope de tokens de salida (ver base.py)
             # Sin stream=True: necesitamos la respuesta COMPLETA para validarla.
         )
         # Devolvemos el texto tal cual, junto con los tokens que usó.

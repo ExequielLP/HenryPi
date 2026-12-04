@@ -7,7 +7,7 @@ import os
 
 from openai import OpenAI
 
-from llm.base import Provider, RespuestaLLM, desde_openai
+from llm.base import MAX_TOKENS, TEMPERATURA, Provider, RespuestaLLM, desde_openai
 
 
 class GeminiProvider(Provider):
@@ -19,7 +19,8 @@ class GeminiProvider(Provider):
             timeout=60,  # segundos de espera; sin esto, la CLI podría quedar colgada 10 minutos
         )
         # Si da error 404, revisa el nombre exacto del modelo en Google AI Studio.
-        self.model = "gemini-3.7-flash"
+        # gemini-3.7-flash ya no está en AI Studio: la API manda esos pedidos a gemini-3.8-flash.
+        self.model = "gemini-3.8-flash"
 
     def completar(self, system: str, user: str) -> RespuestaLLM:
         response = self.client.chat.completions.create(
@@ -28,6 +29,8 @@ class GeminiProvider(Provider):
                 {"role": "system", "content": system},
                 {"role": "user", "content": user},
             ],
+            temperature=TEMPERATURA,  # respuestas estables (ver base.py)
+            max_tokens=MAX_TOKENS,  # tope de tokens de salida (ver base.py)
         )
         # Devolvemos el texto junto con los tokens que usó (igual que GroqProvider).
         return desde_openai(response)

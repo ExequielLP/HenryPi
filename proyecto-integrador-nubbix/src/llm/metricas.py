@@ -18,11 +18,11 @@ ARCHIVO = Path(__file__).resolve().parent.parent.parent / "data" / "metrics.json
 # USD por 1 millón de tokens: (entrada, salida). La API no informa el costo: solo los tokens.
 # Consultado el 2026-12-02 en las páginas oficiales:
 # - Groq: console.groq.com/docs/model/openai/gpt-oss-120b
-# - Google: aistudio.google.com/docs/pricing. gemini-3.7-flash ya responde con gemini-3.8-flash.
-#   Es un precio de lanzamiento hasta el 31/12/2026; desde el 1/1/2027 pasa a (1.50, 7.50).
+# - Google: aistudio.google.com/docs/pricing. Precio de lanzamiento hasta el 31/12/2026;
+#   desde el 1/1/2027 pasa a (1.50, 7.50).
 PRECIOS = {
     "openai/gpt-oss-120b": (0.33, 0.71),
-    "gemini-3.7-flash": (0.75, 3.75),
+    "gemini-3.8-flash": (0.75, 3.75),
 }
 
 

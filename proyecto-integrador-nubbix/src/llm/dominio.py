@@ -1,21 +1,15 @@
 """
 FUENTE ÚNICA DE VERDAD del dominio de Nubbix.
 
-Todo lo que necesite saber qué prioridades existen las lee de aquí:
+Todo lo que necesite saber qué categorías existen las lee de aquí:
 - prompts.py → para escribírselas al modelo en el prompt
-- (paso 2) la validación con Pydantic → para aceptar solo estos valores
+- contrato.py → para que Pydantic acepte solo estos valores
 
-Si mañana agregas "urgente", lo agregas SOLO aquí.
-Nunca se tipea la lista de prioridades en otro lado.
+Si mañana agregas una categoría, la agregas SOLO aquí.
+Nunca se tipea la lista de categorías en otro lado.
 """
 
 EMPRESA = "Nubbix"
-
-PRIORIDADES = {
-    "alta": "el cliente no puede usar el servicio o hay dinero en juego",
-    "media": "un problema que molesta pero tiene alternativa",
-    "baja": "consultas, dudas o pedidos de información",
-}
 
 # Las categorías que pide la consigna. Las descripciones ayudan al modelo a elegir.
 CATEGORIAS = {

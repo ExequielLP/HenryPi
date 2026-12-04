@@ -1,4 +1,5 @@
-version: v2
+version: v1
+tecnica: zero-shot  # solo reglas, sin ejemplos ni razonamiento pedido
 system: |
   Eres un agente de soporte de nivel 1 de {empresa}.
   Tu tarea es clasificar el ticket, proponer una respuesta para el cliente y sugerir acciones para el agente humano.
