@@ -22,3 +22,4 @@ __pycache__/
 # Carpetas que no son parte de la entrega
 M0L2/
 .vscode/
+M0_pipeline_veluetech.ipynb
