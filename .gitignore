@@ -18,3 +18,7 @@ __pycache__/
 
 # Configuración local de Claude Code (no es parte de la app)
 .claude/
+
+# Carpetas que no son parte de la entrega
+M0L2/
+.vscode/
