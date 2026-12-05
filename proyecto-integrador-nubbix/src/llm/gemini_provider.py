@@ -16,7 +16,7 @@ class GeminiProvider(Provider):
             base_url="https://generativelanguage.googleapis.com/v1beta/openai/",
             api_key=os.environ["GEMINI_API_KEY"],
             max_retries=0,  # los reintentos los maneja nuestro llm/retry.py
-            timeout=60,  # segundos de espera; sin esto, la CLI podría quedar colgada 10 minutos
+            timeout=120,  # segundos de espera: Gemini puede tardar ~50 s en responder; sin tope, la CLI podría quedar colgada 10 minutos
         )
         # Si da error 404, revisa el nombre exacto del modelo en Google AI Studio.
         # gemini-3.7-flash ya no está en AI Studio: la API manda esos pedidos a gemini-3.8-flash.

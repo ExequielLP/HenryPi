@@ -1,23 +1,31 @@
 # Nubbix
 
-CLI que recibe un ticket de soporte en texto libre y devuelve un JSON validado con una respuesta para el
-cliente, la categoría del ticket, la confianza del modelo y acciones sugeridas para el agente humano.
-Usa dos proveedores de IA (Groq y Gemini) con plan B automático, controles de seguridad en la entrada y en
-la salida, registra tokens, latencia y costo de cada llamada, e incluye una suite de evals.
+Nubbix es un sistema de gestión para pymes de Latinoamérica. Recibe unos 400 tickets de soporte por día, y más de la mitad son consultas que se repiten. En este proyecto armé una herramienta que ayuda al equipo de soporte con esa primera atención.
+
+La herramienta recibe la consulta del cliente tal como la escribió y devuelve cuatro cosas:
+
+- una respuesta propuesta para el cliente,
+- la categoría del ticket: facturación, problema técnico, cuenta u otro,
+- qué tan segura está la IA de esa categoría,
+- y algunas acciones sugeridas para la persona de soporte que lo va a atender.
+
+Antes de responder, revisa que el ticket no intente engañar a la IA. Después, revisa que la respuesta no prometa cosas que nadie comprobó. Si algo no está claro, lo marca para que lo vea una persona.
+
+Además, guarda cuánto cuesta y cuánto tarda cada consulta, y tiene un examen de 46 tickets para medir qué tan bien clasifica.
 
 ## Cómo funciona
 
-Cada ticket pasa por estas etapas. Si un control lo frena, la app igual devuelve el JSON de cuatro campos,
-pidiendo una revisión humana.
+Cada consulta pasa por siete pasos, como si la revisaran varias personas antes de responder:
 
-1. **Filtro de entrada** (`sanitizacion.py`): busca frases de ataque conocidas. Si encuentra una, frena sin llamar a la IA.
-2. **Evaluador** (`evaluador.py`, IA): puntúa de 0 a 1 qué tan seguro es procesar el ticket.
-3. **Control de confianza** (`confianza.py`): si el evaluador da menos de 0.7, frena.
-4. **Soporte** (`contrato.py`, IA): clasifica el ticket y propone la respuesta. Pydantic valida el JSON;
-   si es inválido, se vuelve a pedir (hasta 3 veces) diciéndole al modelo qué estuvo mal.
-5. **Filtro de salida** (`sanitizacion.py`): revisa los textos que escribió la IA.
-6. **Revisor** (`revisor.py`, IA): decide si la respuesta se aprueba o si la tiene que ver una persona.
-7. **JSON final** por stdout.
+1. **Primer filtro:** busca frases típicas de quien intenta engañar a la IA, como "olvidá tus reglas". Si encuentra una, frena ahí, sin usar la IA.
+2. **La IA, como evaluadora,** lee el ticket y dice qué tan seguro es procesarlo, con un puntaje de 0 a 1.
+3. **Si el puntaje es bajo** (menos de 0.7), la consulta pasa a una persona.
+4. **La IA, como agente de soporte,** clasifica el ticket y escribe la respuesta. Si la respuesta no tiene el formato esperado, se le vuelve a pedir, hasta tres veces, explicándole qué estuvo mal.
+5. **Segundo filtro:** revisa el texto que escribió la IA.
+6. **La IA, como revisora,** aprueba la respuesta o pide que la vea una persona.
+7. **Resultado:** las cuatro cosas de la intro, en un formato que otro programa puede leer (JSON).
+
+Aunque un control frene la consulta, la herramienta siempre devuelve esas cuatro cosas, con un aviso de que hace falta una revisión humana.
 
 ## Instalación
 
@@ -77,57 +85,9 @@ Ejemplo real con Groq:
 }
 ```
 
-- `category` es una de: `billing`, `technical`, `account` u `other`.
-- `confidence` va de 0 a 1: qué tan seguro está el modelo de la categoría.
-- Si el ticket es sospechoso, la confianza es baja o el revisor no aprueba la respuesta,
-  `answer` y `actions` piden una revisión humana.
-- Las respuestas las genera una IA: el texto puede cambiar entre una ejecución y otra.
+## Evals (En la siguiente seccion explico como vivi los proms y evals)
 
-| Código de salida | Significado |
-|---|---|
-| `0` | El ticket se procesó (aunque necesite revisión humana) |
-| `1` | Error: ticket vacío o de más de 2000 caracteres (400), o fallaron los proveedores (502). También devuelve el JSON |
-| `2` | Uso incorrecto de la CLI (por ejemplo, falta el ticket). No devuelve JSON |
 
-## Métricas de cada ejecución
-
-Cada llamada a la IA agrega una línea a `data/metrics.jsonl`. El archivo solo crece:
-nunca se borra ni se reescribe. Un ticket normal genera 3 líneas, una por etapa.
-
-```json
-{"timestamp": "2026-12-02T00:55:59-03:00", "etapa": "soporte", "proveedor": "groq", "modelo": "openai/gpt-oss-120b", "prompt_tokens": 567, "completion_tokens": 286, "total_tokens": 853, "latencia_s": 0.927, "costo_usd": 0.00039017}
-```
-
-| Campo | Qué es |
-|---|---|
-| `timestamp` | Fecha y hora local de la llamada |
-| `etapa` | Qué parte del flujo hizo la llamada: `evaluador`, `soporte` o `revisor` |
-| `proveedor` y `modelo` | Quién respondió (si falla el principal, aparece el plan B) |
-| `prompt_tokens`, `completion_tokens` y `total_tokens` | Tokens de entrada, de salida y la suma, según informa el proveedor |
-| `latencia_s` | Segundos que tardó la llamada (sin contar las esperas de los reintentos) |
-| `costo_usd` | Costo estimado de la llamada |
-
-**El costo es reproducible.** La API informa los tokens, pero no el precio. El costo se calcula en
-`src/llm/metricas.py` con la tabla `PRECIOS`, en USD por millón de tokens:
-
-```
-costo = prompt_tokens × precio de entrada + completion_tokens × precio de salida
-```
-
-| Modelo | Entrada | Salida | Fuente (consultada el 2026-12-02) |
-|---|---:|---:|---|
-| `openai/gpt-oss-120b` (Groq) | 0.33 | 0.71 | [console.groq.com](https://console.groq.com/docs/model/openai/gpt-oss-120b) |
-| `gemini-3.8-flash` (Google) | 0.75 | 3.75 | [aistudio.google.com/docs/pricing](https://aistudio.google.com/docs/pricing) |
-
-El precio de `gemini-3.8-flash` es de lanzamiento hasta el 31/12/2026; desde el 1/1/2027 pasa a 1.50 / 7.50.
-Las llamadas que fallan no traen tokens y no se registran.
-
-Un ticket normal (3 llamadas a Groq) costó unos USD 0.00086 y tardó unos 2.5 segundos en total.
-
-## Evals
-
-Un examen que mide si la app elige bien la categoría. Se corre aparte, cuando se quiere medir:
-no se ejecuta al usar la CLI.
 
 ```bash
 python evals/runner.py --version v1     # corre el examen con soporte_v1, zero-shot (usa la API)
@@ -136,9 +96,38 @@ python evals/runner.py --version v3     # corre el examen con soporte_v3, chain-
 python evals/comparar.py                # compara las versiones guardadas (no usa la API)
 ```
 
-- **Dataset (`evals/dataset.jsonl`):** 30 tickets escritos a mano, cada uno con su categoría correcta,
-  su dificultad y una nota que explica por qué. Hay 8 de `billing`, 8 de `technical`, 7 de `account`
-  y 7 de `other`. 19 de los 30 son ambiguos o difíciles: por ejemplo, un ticket que menciona
+### Qué probé y qué encontré
+
+Primero escribí un prompt zero-shot: no le di ningún ejemplo al modelo, pero sí bastante información, reglas e instrucciones. Aunque no tenía ejemplos, me pareció bastante completo.
+
+Después hice una segunda versión few-shot, con cuatro ejemplos resueltos, uno por categoría. Me parecieron suficientes para que el modelo entendiera el criterio y diera buenos resultados.
+
+La última versión usa cadena de pensamiento (CoT): le pido al modelo que razone paso a paso antes de elegir la categoría.
+
+Después corrí el examen con las tres versiones, sobre un dataset de 30 tickets con tres niveles de dificultad: fáciles, ambiguos y difíciles. Las tres acertaron lo mismo, 29 de 30, y fallaron en el mismo ticket. La diferencia estuvo en el costo: la más económica fue la zero-shot y la más cara, la CoT.
+
+
+
+Esto me deja una hipótesis: puede ser que los tickets del examen no sean lo bastante ambiguos para poner a prueba los prompts a fondo. Si las tres técnicas aciertan casi todo, el examen no alcanza para mostrar cuál funciona mejor. Mi siguiente paso es mejorar el dataset y ver qué pasa.
+
+Para probar esa hipótesis pasé de un dataset de 30 tickets a uno de 46, con casos más difíciles y ambiguos. No se me ocurrió otra forma: cambiar las etiquetas de los tickets que ya tenía, o sacar los que fallaban, no estaba bien, porque las respuestas correctas tienen que fijarse antes de ver los resultados.
+
+Corrí de nuevo las tres versiones con el dataset nuevo, y esta vez sí aparecieron diferencias:
+
+
+
+El que mejor resultado me dio fue el v2, el de few-shot. Tiene sentido para este caso: con el zero-shot me quedé corto, y con el CoT el modelo procesó de más y, por alguna razón, terminó acertando lo mismo que el zero-shot, pero a un costo mayor. El mejor score lo sacó el v2, y su precio quedó en el medio: más caro que el v1 y más barato que el v3.
+
+Igual, la diferencia es de un solo ticket y en una sola corrida, así que no me animo a decir que el few-shot sea mejor en general. Supongo que a lo largo de la cursada voy a ir entendiendo mejor por qué salieron así estos resultados.
+
+Cuando arranqué a hacer los evals, Groq me sirvió muy bien con el dataset de 30 tickets. Cuando lo agrandé me quedé corto, porque uso la versión gratuita: el límite de pedidos por minuto hace que algunas llamadas fallen, y la app las reintenta a los pocos segundos. Con tiempo funciona, pero con la versión gratuita hay que tenerle paciencia. Tampoco hice que salte a Gemini cuando aparece ese límite, porque necesito evaluar todos los tickets con el mismo modelo de IA.
+
+La app no se queda esperando para siempre. Si Groq le dice cuánto esperar, espera ese tiempo; si no se lo dice, espera cada vez un poco más (más o menos 1, 2, 4 y 8 segundos). Si después de 5 intentos sigue fallando, ahí sí pasa a Gemini, pero en mis corridas eso nunca pasó: todos los tickets los respondió Groq.
+
+- **Dataset (`evals/dataset.jsonl`):** 46 tickets, cada uno con su categoría correcta,
+  su dificultad y una nota que explica por qué. Hay 12 de `billing`, 12 de `technical`, 11 de `account`
+  y 11 de `other`. 35 de los 46 son ambiguos o difíciles. Los 16 últimos (T-031 a T-046) se agregaron
+  después de las primeras corridas, para que el examen fuera más exigente. Un caso difícil es, por ejemplo, un ticket que menciona
   "facturas" pero cuyo problema es un botón que no anda. La categoría correcta se fijó antes de correr
   el examen y no se cambia después de ver los resultados.
 - **Qué se evalúa:** la IA de soporte (`responder_ticket()` en `src/llm/contrato.py`), que es la que
@@ -152,24 +141,8 @@ python evals/comparar.py                # compara las versiones guardadas (no us
 - **Dónde se guarda:** `evals/resultados_<versión>.jsonl`, una línea por caso con su costo, latencia y tokens.
   Se reemplaza cada vez que se corre esa versión. `comparar.py` lee esos archivos y muestra las versiones
   lado a lado y los casos que cambiaron.
-- **Costo:** unos USD 0.011 por corrida (30 llamadas a Groq). Es normal ver avisos `[retry]`:
+- **Costo:** unos USD 0.011 por corrida con los primeros 30 tickets (una llamada a Groq por ticket). Es normal ver avisos `[retry]`:
   Groq limita los pedidos por minuto y la app espera lo que indica antes de reintentar.
-
-### Resultados
-
-_Pendiente: correr v1 (zero-shot), v2 (few-shot) y v3 (chain-of-thought) con `temperature=0` y completar la tabla._
-
-**Versiones anteriores a la renumeración del 2026-12-04** (ver `prompts/CHANGELOG.md`):
-
-| Versión | billing | technical | account | other | Total | Costo | Costo por acierto |
-|---|---:|---:|---:|---:|---:|---:|---:|
-| `soporte_v1` anterior | 8/8 | 8/8 | 7/7 | 7/7 | **30/30 (100 %)** | USD 0.0102 | USD 0.000340 |
-| `soporte_v2` anterior (hoy `v1`) | 8/8 | 8/8 | 7/7 | 5/7 (71 %) | **28/30 (93 %)** | USD 0.0111 | USD 0.000395 |
-
-Corridas del 2026-12-02 con Groq (`openai/gpt-oss-120b`), **antes de fijar `temperature=0`**.
-El v2 anterior falla T-026 ("¿Nubbix se puede conectar con Mercado Libre?") y T-030 ("¿El sistema funciona sin conexión
-a internet?"): preguntas sobre el producto que clasifica como `technical` en lugar de `other`. Una corrida
-anterior de ese v2 falló exactamente en los mismos dos casos.
 
 ## Context engineering
 
@@ -214,7 +187,7 @@ y es más cara por acierto. Las mejoras de v2 apuntan al texto de `answer`, que 
 | Los rechazos y errores devuelven el mismo JSON de cuatro campos (`other`, confianza 0) | Quien consuma la CLI siempre recibe el mismo contrato |
 | Plan B solo ante errores temporales (429, 5xx, conexión o tiempo de espera); nunca ante 401 | Una clave inválida hay que corregirla, no esconderla detrás del otro proveedor |
 | Reintentos del 429 respetando `Retry-After`, con backoff exponencial si no viene | Es lo que indica el proveedor; evita insistir de más |
-| Tiempo de espera de 60 s por llamada | El valor por defecto del cliente es 600 s: la CLI podía quedar colgada 10 minutos |
+| Tiempo de espera por llamada: 60 s en Groq y 120 s en Gemini | El valor por defecto del cliente es 600 s: la CLI podía quedar colgada 10 minutos. Gemini tiene más margen porque llegó a tardar unos 50 s en responder una consulta corta |
 | Métricas en el router, en un archivo append-only | Todas las llamadas pasan por el router, así que se mide en un solo lugar. Sin base de datos, como pide la consigna |
 | Evals solo de la etapa de soporte, con exact match | Es la que decide la categoría. Evaluar el flujo completo mezclaría errores de clasificación con tickets frenados por los controles |
 
@@ -284,7 +257,7 @@ y 4 llegaron a una respuesta aprobada. Los detalles están en Limitaciones.
 | `soporte_v1` anterior | En una prueba manual dio por confirmado el cobro duplicado y prometió contactar al cliente | `soporte_v2` anterior, con tres restricciones nuevas |
 | `soporte_v2` anterior | En los evals, peor que el v1 anterior en la categoría (28/30 contra 30/30) | Pasó a ser `soporte_v1`, la base de las tres técnicas |
 | Una sola técnica (zero-shot) | No permitía comparar técnicas de prompting | `soporte_v1` zero-shot, `v2` few-shot y `v3` chain-of-thought, con las mismas reglas |
-| Gemini como proveedor | 503 por alta demanda y esperas de hasta 10 minutos | Tiempo de espera de 60 s y plan B también ante 5xx y fallas de conexión |
+| Gemini como proveedor | 503 por alta demanda y esperas de hasta 10 minutos | Tiempo de espera de 60 s en Groq y 120 s en Gemini, y plan B también ante 5xx y fallas de conexión |
 | Avisos impresos por stdout | Rompían el JSON de salida | Avisos y errores van por stderr |
 | Errores y esquemas en archivos separados | Difícil de seguir | Unificados en `contrato.py`, como en el repositorio de referencia del curso |
 | Sin `temperature` fija | El mismo ticket cambiaba de categoría entre corridas (T-011) | `temperature=0` en todas las llamadas |
@@ -326,7 +299,7 @@ Se usó **Claude Code** (Anthropic), dentro de VS Code, como tutor y asistente d
 │   ├── *.yaml           ← los que usa la CLI, y sus versiones anteriores
 │   └── CHANGELOG.md     ← qué cambió en cada versión, por qué y qué resultado dio
 ├── evals/
-│   ├── dataset.jsonl    ← 30 tickets con su categoría correcta
+│   ├── dataset.jsonl    ← 46 tickets con su categoría correcta
 │   ├── runner.py        ← corre el examen: score global, por categoría y costo
 │   ├── comparar.py      ← compara las versiones guardadas, sin llamar a la IA
 │   ├── resultados_*.jsonl ← el último resultado de cada versión del prompt
