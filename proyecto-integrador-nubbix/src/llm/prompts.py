@@ -30,7 +30,7 @@ def renderizar_evaluador(version: str = "v1") -> str:
     return datos["system"].format(empresa=EMPRESA)
 
 
-def renderizar_soporte(version: str = "v1") -> str:
+def renderizar_soporte(version: str = "v2") -> str:
     """Lee el prompt de soporte (YAML) y completa {empresa} y {categorias}."""
     ruta = PROMPTS_DIR / f"soporte_{version}.yaml"
     datos = yaml.safe_load(ruta.read_text(encoding="utf-8"))

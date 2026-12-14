@@ -81,8 +81,11 @@
 
 ## soporte v1 — soporte_v1.yaml (zero-shot)
 - Qué: rol, tarea, reglas, etiquetas con descripción y restricciones. Ningún ejemplo.
-- Por qué: línea base. Es la versión que usa la app.
-- Resultado: _pendiente (correr `python evals/runner.py --version v1` con `temperature=0`)_.
+- Por qué: línea base, para comparar las otras técnicas.
+- Resultado (Groq, `temperature=0`):
+  - Dataset de 30 tickets: 29/30, USD 0.0111 (USD 0.00038 por acierto). Falla T-030.
+  - Dataset de 46 tickets: 43/46, USD 0.0175 (USD 0.00041 por acierto). Falla T-030, T-035 y T-037.
+  - Es la más barata por acierto en las dos corridas.
 
 ## soporte v2 — soporte_v2.yaml (few-shot)
 - Qué: v1 + una sección `EJEMPLOS` con 4 tickets inventados y su JSON correcto (uno por categoría).
@@ -91,7 +94,10 @@
 - Por qué: mostrar el criterio en los casos de frontera. El ejemplo de `other` es una pregunta sobre el
   producto, porque esas preguntas se clasificaron como `technical` en los evals (T-026 y T-030).
   Si v2 acierta esos casos, puede deberse a ese ejemplo: es el efecto buscado, no una coincidencia.
-- Resultado: _pendiente_.
+- Resultado (Groq, `temperature=0`):
+  - Dataset de 30 tickets: 29/30, USD 0.0145 (USD 0.00050 por acierto). Falla T-030, igual que v1.
+  - Dataset de 46 tickets: 44/46, USD 0.0228 (USD 0.00052 por acierto). Falla T-030 y T-037.
+    Acierta T-035, que v1 falla. El ejemplo de `other` no alcanzó para corregir T-030.
 
 ## soporte v3 — soporte_v3.yaml (chain-of-thought)
 - Qué: v1 + una sección `RAZONAMIENTO` con 4 pasos (qué necesita el cliente, problema principal, comparar con
@@ -100,4 +106,13 @@
   Pydantic ignora `razonamiento` (no es parte del contrato), así que la salida sigue teniendo 4 campos.
 - A tener en cuenta: `gpt-oss-120b` ya razona por su cuenta antes de responder, así que pedirle que razone
   puede aportar poco y costar más tokens. El eval lo va a mostrar.
-- Resultado: _pendiente_.
+- Resultado (Groq, `temperature=0`):
+  - Dataset de 30 tickets: 29/30, USD 0.0161 (USD 0.00056 por acierto). Falla T-030.
+  - Dataset de 46 tickets: 43/46, USD 0.0252 (USD 0.00059 por acierto). Falla T-030, T-037 y T-045.
+  - Es la más cara y no acertó más que v1: pedirle que razone no mejoró la categoría con este modelo.
+
+## Decisión: la app usa soporte v2 (2026-12-14)
+- Qué: la versión por defecto pasa de `v1` a `v2` en `src/llm/prompts.py`, `src/llm/contrato.py` y `evals/runner.py`.
+- Por qué: con el dataset de 46 tickets, v2 fue la que más acertó (44/46, contra 43/46 de v1 y v3).
+  Es un 27 % más cara por acierto que v1, pero la diferencia es de unos USD 0.00011 por ticket.
+- Límite: la ventaja es de un solo ticket en una sola corrida. Se vuelve a revisar cuando el dataset crezca.

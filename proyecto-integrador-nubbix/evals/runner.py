@@ -5,7 +5,7 @@ Le pasa cada ticket de evals/dataset.jsonl a la IA de soporte y compara la categ
 que devuelve con la que escribimos nosotros (exact match).
 Muestra el score global, el score por categoría y cuánto costó el examen.
 
-Uso: python evals/runner.py [--version v1|v2|v3]   (por defecto: v1, la que usa la app)
+Uso: python evals/runner.py [--version v1|v2|v3]   (por defecto: v2, la que usa la app)
 """
 
 import argparse
@@ -60,7 +60,7 @@ def cargar_dataset() -> list[dict]:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Corre el examen con una versión del prompt de soporte.")
-    parser.add_argument("--version", default="v1", help="versión del prompt de soporte (por defecto: v1)")
+    parser.add_argument("--version", default="v2", help="versión del prompt de soporte (por defecto: v2)")
     version = parser.parse_args().version
 
     # Si la versión no existe, avisamos y terminamos, en vez de fallar con un error largo.

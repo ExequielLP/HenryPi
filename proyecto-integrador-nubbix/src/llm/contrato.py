@@ -91,7 +91,7 @@ def describir_errores(error: ValidationError) -> str:
 # ---------- 4. Llamar a la IA, validar y reintentar ----------
 
 
-def responder_ticket(router, ticket: str, max_intentos: int = 3, version: str = "v1") -> RespuestaSoporte:
+def responder_ticket(router, ticket: str, max_intentos: int = 3, version: str = "v2") -> RespuestaSoporte:
     """Le pide la respuesta al modelo de soporte y solo la devuelve si cumple el contrato."""
     # El ticket llega acá después de pasar sanitizar(), el evaluador y el control de confianza.
     system_base = renderizar_soporte(version)  # qué prompt usar: v1 (zero-shot), v2 (few-shot) o v3 (chain-of-thought)
