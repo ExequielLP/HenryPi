@@ -116,3 +116,9 @@
 - Por qué: con el dataset de 46 tickets, v2 fue la que más acertó (44/46, contra 43/46 de v1 y v3).
   Es un 27 % más cara por acierto que v1, pero la diferencia es de unos USD 0.00011 por ticket.
 - Límite: la ventaja es de un solo ticket en una sola corrida. Se vuelve a revisar cuando el dataset crezca.
+
+## Los evals del M1 pasan a evals/m1/ (2026-12-15)
+- Qué: `dataset.jsonl`, `runner.py`, `comparar.py`, `resultados_*.jsonl` e `historico/` se movieron de `evals/` a `evals/m1/`.
+  Las entradas anteriores de este archivo nombran las rutas viejas porque cuentan lo que pasó en su momento.
+- Por qué: el proyecto del Módulo 2 (RAG) pide su propio `evals/dataset.jsonl` y `evals/runner.py`.
+- Sin cambios en los prompts ni en los resultados: los comandos ahora son `python evals/m1/runner.py` y `python evals/m1/comparar.py`.

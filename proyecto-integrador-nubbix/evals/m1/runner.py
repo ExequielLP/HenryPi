@@ -1,11 +1,11 @@
 """
 RUNNER DE EVALS: el examen de la app.
 
-Le pasa cada ticket de evals/dataset.jsonl a la IA de soporte y compara la categoría
+Le pasa cada ticket de evals/m1/dataset.jsonl a la IA de soporte y compara la categoría
 que devuelve con la que escribimos nosotros (exact match).
 Muestra el score global, el score por categoría y cuánto costó el examen.
 
-Uso: python evals/runner.py [--version v1|v2|v3]   (por defecto: v2, la que usa la app)
+Uso: python evals/m1/runner.py [--version v1|v2|v3]   (por defecto: v2, la que usa la app)
 """
 
 import argparse
@@ -15,10 +15,10 @@ from pathlib import Path
 
 from dotenv import load_dotenv
 
-# La carpeta del proyecto: subimos de evals/ a la raíz.
-RAIZ = Path(__file__).resolve().parent.parent
+# La carpeta del proyecto: subimos de evals/m1/ a la raíz.
+RAIZ = Path(__file__).resolve().parent.parent.parent
 
-# runner.py está en evals/, no en src/: le decimos a Python dónde buscar el código de la app (llm/...).
+# runner.py está en evals/m1/, no en src/: le decimos a Python dónde buscar el código de la app (llm/...).
 sys.path.insert(0, str(RAIZ / "src"))
 
 # Las claves de los proveedores, antes de crearlos (igual que en main.py).
@@ -28,7 +28,7 @@ from llm import NubbixError, Router  # noqa: E402
 from llm.contrato import responder_ticket  # noqa: E402
 from llm.metricas import ARCHIVO as METRICAS  # noqa: E402  (data/metrics.jsonl)
 
-DATASET = RAIZ / "evals" / "dataset.jsonl"
+DATASET = RAIZ / "evals" / "m1" / "dataset.jsonl"
 
 
 def lineas_metricas() -> int:
@@ -134,7 +134,7 @@ def main() -> None:
     if total_aciertos:
         print(f"Costo por acierto: USD {costo / total_aciertos:.6f}")
 
-    archivo = RAIZ / "evals" / f"resultados_{version}.jsonl"
+    archivo = RAIZ / "evals" / "m1" / f"resultados_{version}.jsonl"
     with archivo.open("w", encoding="utf-8") as f:
         for fila in resultados:
             f.write(json.dumps(fila, ensure_ascii=False) + "\n")

@@ -90,10 +90,10 @@ Ejemplo real con Groq:
 
 
 ```bash
-python evals/runner.py --version v1     # corre el examen con soporte_v1, zero-shot (usa la API)
-python evals/runner.py --version v2     # corre el examen con soporte_v2, few-shot (usa la API)
-python evals/runner.py --version v3     # corre el examen con soporte_v3, chain-of-thought (usa la API)
-python evals/comparar.py                # compara las versiones guardadas (no usa la API)
+python evals/m1/runner.py --version v1  # corre el examen con soporte_v1, zero-shot (usa la API)
+python evals/m1/runner.py --version v2  # corre el examen con soporte_v2, few-shot (usa la API)
+python evals/m1/runner.py --version v3  # corre el examen con soporte_v3, chain-of-thought (usa la API)
+python evals/m1/comparar.py             # compara las versiones guardadas (no usa la API)
 ```
 
 ### Qué probé y qué encontré
@@ -124,7 +124,15 @@ Cuando arranqué a hacer los evals, Groq me sirvió muy bien con el dataset de 3
 
 La app no se queda esperando para siempre. Si Groq le dice cuánto esperar, espera ese tiempo; si no se lo dice, espera cada vez un poco más (más o menos 1, 2, 4 y 8 segundos). Si después de 5 intentos sigue fallando, ahí sí pasa a Gemini, pero en mis corridas eso nunca pasó: todos los tickets los respondió Groq.
 
-- **Dataset (`evals/dataset.jsonl`):** 46 tickets, cada uno con su categoría correcta,
+
+Aca comienza la parte del integrador 2,seguro use el embeber en local,entiendo que debo embeber el corpus de la empresa , comienzo colocando los corpus en el proyecto, creando la carpeta ingest/chucking.py para realizar el obtencion de metadatos,y seccionar el corpus, observo que el corpus no me viene con metadatos, calculo que podre obtener algo del titulo del archivo e intentar versionarlo  yo.
+Decidi realizar el estrategia de chukeo por seccion y luego por cantidad de token y overlap.
+En este caso , el realizar el chukeo por seccion, tenia bastante sentido ya que el corpus se encontraba muy bien seccionado.
+En cuanto a la seccion por token, el tamaña lo puse en 120 y el overlap en 24, son secciones relativamente cortas, voy a ver mas adelante como responden estos tamaños, supongo que con  tamaños chicos ,la respuesta no se va a perder en la pregunta.
+Aparentemente los token por seccion van de 350 hasta 400 token, lo cual poner 120 o 150 hace que en promedio cierren bien los chunk en general.
+
+
+- **Dataset (`evals/m1/dataset.jsonl`):** 46 tickets, cada uno con su categoría correcta,
   su dificultad y una nota que explica por qué. Hay 12 de `billing`, 12 de `technical`, 11 de `account`
   y 11 de `other`. 35 de los 46 son ambiguos o difíciles. Los 16 últimos (T-031 a T-046) se agregaron
   después de las primeras corridas, para que el examen fuera más exigente. Un caso difícil es, por ejemplo, un ticket que menciona
@@ -138,7 +146,7 @@ La app no se queda esperando para siempre. Si Groq le dice cuánto esperar, espe
   el costo total y el **costo por acierto** (costo ÷ aciertos). Marca con ⚠ las categorías por debajo
   de un mínimo de 70 %, fijado antes de correr el examen, para que un buen promedio no esconda
   una categoría floja.
-- **Dónde se guarda:** `evals/resultados_<versión>.jsonl`, una línea por caso con su costo, latencia y tokens.
+- **Dónde se guarda:** `evals/m1/resultados_<versión>.jsonl`, una línea por caso con su costo, latencia y tokens.
   Se reemplaza cada vez que se corre esa versión. `comparar.py` lee esos archivos y muestra las versiones
   lado a lado y los casos que cambiaron.
 - **Costo:** unos USD 0.011 por corrida con los primeros 30 tickets (una llamada a Groq por ticket). Es normal ver avisos `[retry]`:
@@ -308,11 +316,12 @@ Se usó **Claude Code** (Anthropic), dentro de VS Code, como tutor y asistente d
 │   ├── *.yaml           ← los que usa la CLI, y sus versiones anteriores
 │   └── CHANGELOG.md     ← qué cambió en cada versión, por qué y qué resultado dio
 ├── evals/
-│   ├── dataset.jsonl    ← 46 tickets con su categoría correcta
-│   ├── runner.py        ← corre el examen: score global, por categoría y costo
-│   ├── comparar.py      ← compara las versiones guardadas, sin llamar a la IA
-│   ├── resultados_*.jsonl ← el último resultado de cada versión del prompt
-│   └── historico/       ← resultados de versiones que ya no existen
+│   └── m1/              ← los evals del Módulo 1 (clasificación de tickets)
+│       ├── dataset.jsonl    ← 46 tickets con su categoría correcta
+│       ├── runner.py        ← corre el examen: score global, por categoría y costo
+│       ├── comparar.py      ← compara las versiones guardadas, sin llamar a la IA
+│       ├── resultados_*.jsonl ← el último resultado de cada versión del prompt
+│       └── historico/       ← resultados de versiones que ya no existen
 ├── data/
 │   └── metrics.jsonl    ← tokens, latencia y costo de cada llamada (solo se agregan líneas)
 ├── requirements.txt

@@ -1,15 +1,15 @@
 """
 COMPARAR: pone lado a lado los resultados guardados de cada versión del prompt.
 
-Lee evals/resultados_*.jsonl (los guarda runner.py). NO llama a la IA: es gratis e instantáneo.
+Lee evals/m1/resultados_*.jsonl (los guarda runner.py). NO llama a la IA: es gratis e instantáneo.
 
-Uso: python evals/comparar.py
+Uso: python evals/m1/comparar.py
 """
 
 import json
 from pathlib import Path
 
-CARPETA = Path(__file__).resolve().parent  # la carpeta evals/
+CARPETA = Path(__file__).resolve().parent  # la carpeta evals/m1/
 CATEGORIAS = ["billing", "technical", "account", "other"]
 UMBRAL = 0.70  # el mismo mínimo por categoría que usa runner.py
 DATASET = CARPETA / "dataset.jsonl"
@@ -29,7 +29,7 @@ def main() -> None:
         for archivo in sorted(CARPETA.glob("resultados_*.jsonl"))
     }
     if len(versiones) < 2:
-        print("Hacen falta al menos 2 versiones. Corré: python evals/runner.py --version v1")
+        print("Hacen falta al menos 2 versiones. Corré: python evals/m1/runner.py --version v1")
         return
 
     # 2. Tabla: score por categoría, total y costo de cada versión

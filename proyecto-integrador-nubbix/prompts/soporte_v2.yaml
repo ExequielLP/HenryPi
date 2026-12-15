@@ -1,5 +1,5 @@
 version: v2
-tecnica: few-shot  # las reglas de v1 + ejemplos resueltos (inventados: ninguno sale de evals/dataset.jsonl)
+tecnica: few-shot  # las reglas de v1 + ejemplos resueltos (inventados: ninguno sale de evals/m1/dataset.jsonl)
 system: |
   Eres un agente de soporte de nivel 1 de {empresa}.
   Tu tarea es clasificar el ticket, proponer una respuesta para el cliente y sugerir acciones para el agente humano.
