@@ -128,8 +128,28 @@ La app no se queda esperando para siempre. Si Groq le dice cuánto esperar, espe
 Aca comienza la parte del integrador 2,seguro use el embeber en local,entiendo que debo embeber el corpus de la empresa , comienzo colocando los corpus en el proyecto, creando la carpeta ingest/chucking.py para realizar el obtencion de metadatos,y seccionar el corpus, observo que el corpus no me viene con metadatos, calculo que podre obtener algo del titulo del archivo e intentar versionarlo  yo.
 Decidi realizar el estrategia de chukeo por seccion y luego por cantidad de token y overlap.
 En este caso , el realizar el chukeo por seccion, tenia bastante sentido ya que el corpus se encontraba muy bien seccionado.
-En cuanto a la seccion por token, el tamaña lo puse en 120 y el overlap en 24, son secciones relativamente cortas, voy a ver mas adelante como responden estos tamaños, supongo que con  tamaños chicos ,la respuesta no se va a perder en la pregunta.
+En cuanto a la seccion por token, el tamaña lo puse en 120 y el overlap en 24,(rondeando un 20%) son secciones relativamente cortas, voy a ver mas adelante como responden estos tamaños, supongo que con  tamaños chicos ,la respuesta no se va a perder en la pregunta.
 Aparentemente los token por seccion van de 350 hasta 400 token, lo cual poner 120 o 150 hace que en promedio cierren bien los chunk en general.
+Creo que voy a tener que hacer un dateset o golden para ver las piezas partidas, comprar si me quedaron algunas piezas partidas en la de dividir por token, tengo entidido que es un proceso antes de embeber.
+El golden lo voy a crear con ia y lo voy a revisar, comprendo que deberiar checkearlo con alguien de la empresa que me marque su direccion pero bueno.
+Ejecute piezas partidas para ver si la division de 120, con over de 24 me rompia alguna pieza y me rompio una .Voy a hacerlo un poquito mas grande a ver que pasa , pero es evidente que sirve mas hacer chunk por secccion. Esa seria el primer resultado.
+voy a agrandar el tamaño a 150 .
+Agrande a 150 y se me rompiero 3 piezas.
+Baje a  100 y se me rompieron 2
+Deje en 120 y overlas de 35 y 0 piezas partidas
+veremos los costos luego para decidir
+todo esto funciono pero claro, si bien no me iba a dar mal en piezas partidas, me iba a dar mal en hit recall y rr, ya que no volvi a modificar en el golder, en que seccion lo iba a encontrar.
+ajuste la seccion a los nuevos parametros de 120 token y 35 de overlap
+
+Siguiente con el proceso, agregue metadatos a los chukns, ya que este proyecto no viene con metadatos, tome algunos  e invente otros, como por ejemplo, version, vigente desde, y el codigo.En la consiga del proyecto dice que no hay que modificar el corpus, asique los harcodie para poder darle esa info a los chunk.
+
+Ahora haskie los documentos , para que cuando se hago un cambio, se vuelve a embeber el docomento y no todo el corpous.
+
+Tambien hice la funcion crear_chunk, que acepta las dos estrategias, fija y por seccion, si ejecutas la funcion fija, viene por default 120 de token max y 34 de over, pero podes modificarlo y mandar por parametro otros valores, lo explicare bien luego en en este readme pero mejor seccoinado.
+
+
+
+
 
 
 - **Dataset (`evals/m1/dataset.jsonl`):** 46 tickets, cada uno con su categoría correcta,
