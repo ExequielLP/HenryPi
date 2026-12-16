@@ -24,7 +24,7 @@ def hash_documento(doc):
 
 @dataclass
 class Chunk:
-    chunk_id: str     # "it_manual.md_0": archivo + número de chunk dentro del archivo
+    chunk_id: str     # "IT-MAN-01#Solicitud de Accesos y Permisos" o "IT-MAN-01::fijo-120-35::000"
     source: str       # "it_manual.md": documento de origen
     codigo: str       # "IT-MAN-01" (de METADATA_DOCS)
     titulo_doc: str   # "Manual de IT y Seguridad - Nubbix" (de la línea "# ")
@@ -42,10 +42,8 @@ def leer_documentos(carpeta=CORPUS):
     for path in sorted(carpeta.glob("*.md")):
         texto = path.read_text(encoding="utf-8")
         titulo = next(l[2:].strip() for l in texto.splitlines() if l.startswith("# "))
-        doc = {"source": path.name, "titulo": titulo, "texto": texto,
-               **METADATA_DOCS[path.name]}
-        doc["hash_doc"] = hash_documento(doc)
-        documentos.append(doc)
+        documentos.append({"source": path.name, "titulo": titulo, "texto": texto,
+                           **METADATA_DOCS[path.name]})
     return documentos
 
 
@@ -53,7 +51,7 @@ def metadatos_doc(doc):
     """Los datos del documento que hereda cada uno de sus chunks."""
     return {"source": doc["source"], "codigo": doc["codigo"], "titulo_doc": doc["titulo"],
             "version": doc["version"], "vigente_desde": doc["vigente_desde"],
-            "hash_doc": doc["hash_doc"]}
+            "hash_doc": hash_documento(doc)}
 
 
 def chunk_por_seccion(doc):
@@ -64,7 +62,7 @@ def chunk_por_seccion(doc):
         texto = "\n".join(cuerpo).strip()
         if seccion and texto:
             chunks.append(Chunk(
-                chunk_id=f"{doc['source']}_{len(chunks)}",
+                chunk_id=f"{doc['codigo']}#{seccion}",
                 seccion=seccion,
                 estrategia="seccion",
                 content=f"{doc['titulo']} > {seccion}\n{texto}",
@@ -104,7 +102,7 @@ def chunk_fijo(doc, tamanio=120, overlap=35):
         desde = inicios[i]
         hasta = inicios[i + tamanio] if i + tamanio < len(tokens) else len(texto)
         chunks.append(Chunk(
-            chunk_id=f"{doc['source']}_{len(chunks)}",
+            chunk_id=f"{doc['codigo']}::fijo-{tamanio}-{overlap}::{len(chunks):03d}",
             seccion=seccion_en(texto, desde),
             estrategia=f"fijo-{tamanio}-{overlap}",
             content=texto[desde:hasta].strip(),

@@ -148,8 +148,20 @@ Ahora haskie los documentos , para que cuando se hago un cambio, se vuelve a emb
 Tambien hice la funcion crear_chunk, que acepta las dos estrategias, fija y por seccion, si ejecutas la funcion fija, viene por default 120 de token max y 34 de over, pero podes modificarlo y mandar por parametro otros valores, lo explicare bien luego en en este readme pero mejor seccoinado.
 
 
+Ahora me encuentro en la parte de colocarle el id a mis chonk, observo que existen varias maneras, ninguna me convence pero por como esta el corpus, posiblemente uso el titulo para que tengas mas informacion y agregue la estrategia en el mismo. quedando la seccion+titulo en los chuck de seccion y la seccion+fijo y el numero de token+overlap, intente que los id tengo info.
 
-
+Comienzo a embebear, creo el archivo para embebear, incorporo algunas funciones para contar tokens, min,max , media .
+los numeros fueron :
+seccion: 18 chunks · mín 85 · mediana 131 · máx 168 · total 2339
+fijo-120-35: 25 chunks · mín 41 · mediana 120 · máx 121 · total 2885
+creo que voy a usar el modelo local de embebing y voy a tener que configurar que acepte al menos 131 tokens.
+Me dicido finalmente a usar la api para embeber, ya tengo la key de gemini, lo cual me permite usar su modelo para embeber.
+Ya tengo creada y funcionando la funcoin para embeberm y pruebo embeber con las dos estrategias, estos son los resultados
+seccion: 18 chunks · mín 85 · mediana 131 · máx 168 · total 2339
+fijo-120-35: 25 chunks · mín 41 · mediana 120 · máx 121 · total 2885
+elijo la estrategia por secciones con un total de 2339 tokens, y me da este resultado de la matriz seccion: 18 chunks · mín 85 · mediana 131 · máx 168 · total 2339
+fijo-120-35: 25 chunks · mín 41 · mediana 120 · máx 121 · total 2885
+El cual me parece que tiene muchas dimensiones,  tal vez no sea necesitas tantas dimensiones,pero voy a probarlo para ver su efectividad
 
 
 - **Dataset (`evals/m1/dataset.jsonl`):** 46 tickets, cada uno con su categoría correcta,
