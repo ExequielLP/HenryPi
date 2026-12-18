@@ -161,7 +161,20 @@ seccion: 18 chunks · mín 85 · mediana 131 · máx 168 · total 2339
 fijo-120-35: 25 chunks · mín 41 · mediana 120 · máx 121 · total 2885
 elijo la estrategia por secciones con un total de 2339 tokens, y me da este resultado de la matriz seccion: 18 chunks · mín 85 · mediana 131 · máx 168 · total 2339
 fijo-120-35: 25 chunks · mín 41 · mediana 120 · máx 121 · total 2885
-El cual me parece que tiene muchas dimensiones,  tal vez no sea necesitas tantas dimensiones,pero voy a probarlo para ver su efectividad
+El cual me parece que tiene muchas dimensiones,  tal vez no sea necesitas tantas dimensiones,pero voy a probarlo para ver su efectividad (tambien creo que si pido menos, gemini no los normaliza)
+
+En esta etapa comienzo por crear un archivo con los indices de los chucks , para luego pasarlos a croma y ver como resulta los vecinos o los mejores consenos.
+Agrege algunos datos que faltaban a los chuckns que requiria chorma
+
+Quiero aclarar que los indices de los chucks los voy a guardar en .npz por si algun dia  hay que migrar esa data a una nueva db (es un recomendacion del profesor)
+
+Mi siguinete paso fue reoganizar embedding.py para que pueda responder correctamente a un nuevo archivo llamado ingest.py , que es donde voy a llamarlo para embeber el corpus, y que me guarda los archivos npz.En este archivo ingest.py es donde realizo la accion de guardar los vectores embebidos en chroma. Use crhoma porque me gustal la documentacion. Me parece que aplica bien para este proyecto
+
+Ahora creo donde dentro de /scr un archivo llamado busqeda.py para ya ir preparando el entorno para recibir la query del cliente , embeberla , comenzar a comparar los resultados de las estrategas, buscando en la db chroma.Tambien incorporar y mezclar las busquedas, vectoriales y lexiacas (bm25)
+
+En este momento estoy obteniendo ya las respuestas que arroja el modelo, en base a una pregunta, voy a crear el archivo metricas (comprendo que deberia crearlo en la leccoin 5 pero necesito tener resultados mas certeros, y por eso me adelanto para crearlo , en vez de usar ejemplos harcodeados)
+
+
 
 
 - **Dataset (`evals/m1/dataset.jsonl`):** 46 tickets, cada uno con su categoría correcta,

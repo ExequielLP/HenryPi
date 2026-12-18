@@ -1,14 +1,13 @@
-"""Embeddings del corpus de Nubbix (C1, Ejercicio 1)."""
+"""Embeddings con Gemini: herramientas que usan la ingesta (ingest.py) y la búsqueda (src/)."""
 
 import os
-import statistics
 import time
 
 import numpy as np
 from dotenv import load_dotenv
 from google import genai
 
-from chunking import TOKENIZADOR, crear_chunks
+from chunking import TOKENIZADOR
 
 load_dotenv()
 cliente = genai.Client(api_key=os.environ["GEMINI_API_KEY"])
@@ -46,17 +45,3 @@ def embeddear_api(textos):
         assert len(respuesta) == len(lote), "la API devolvió una cantidad distinta de vectores"
         vectores.extend(respuesta)
     return np.array(vectores, dtype=np.float32), contar_tokens(textos), time.perf_counter() - t0
-
-
-if __name__ == "__main__":
-    # 1a · Los tokens de cada chunk, antes de embeber
-    for estrategia in ("seccion", "fijo-120-35"):
-        textos = [c.content for c in crear_chunks(estrategia)]
-        tokens = [contar_tokens([t]) for t in textos]
-        print(f"{estrategia}: {len(textos)} chunks · mín {min(tokens)} · "
-              f"mediana {statistics.median(tokens):.0f} · máx {max(tokens)} · total {sum(tokens)}")
-
-    # 1b · Embeber los chunks por API
-    textos = [c.content for c in crear_chunks("seccion")]
-    V, tokens, segundos = embeddear_api(textos)
-    print(f"\nMatriz: {V.shape[0]} filas x {V.shape[1]} dimensiones · {tokens} tokens · {segundos:.2f} s")
